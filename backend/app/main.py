@@ -8,7 +8,6 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from backend.app.api.v1.study import router as study_router
 from backend.app.api.v1.content import router as content_router
 from backend.app.api.v1.errors import install_error_handlers
 from backend.app.api.v1.library import router as library_router
@@ -25,6 +24,7 @@ from backend.app.api.v1.storage import (
     purge_periodically,
 )
 from backend.app.api.v1.storage import router as storage_router
+from backend.app.api.v1.study import router as study_router
 from backend.app.core.config import get_settings
 from backend.app.services.quran_content import get_quran_content_service
 from backend.app.services.recitation_library import get_recitation_library

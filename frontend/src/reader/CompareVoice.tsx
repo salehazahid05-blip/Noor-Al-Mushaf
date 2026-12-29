@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
+import { requestComparisonMic } from "../audio/browserAudio.ts";
+
 type Props = {
   disabled: boolean;
   onCapture: (active: boolean) => void;
@@ -52,7 +54,7 @@ export function CompareVoice({ disabled, onCapture, pauseReference }: Props) {
     onCapture(true);
     let stream: MediaStream | undefined;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream = await requestComparisonMic();
       if (attempt !== generation.current) {
         stream.getTracks().forEach(track => track.stop());
         return;

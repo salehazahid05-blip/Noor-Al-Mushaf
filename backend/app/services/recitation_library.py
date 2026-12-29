@@ -199,7 +199,12 @@ class RecitationLibrary:
     def start_warm_up(self) -> None:
         """Check every local shard once in a background thread (idempotent)."""
         with self._lock:
-            if self._warm_thread is not None:
+            if self._warm_thread is not None or self._loaded:
+                return
+            if not MANIFEST.is_file() and not STORAGE.is_file():
+                # An installation with no private dataset has an empty archive.
+                # Missing half a dataset or a failed checksum is still an error.
+                self._loaded = True
                 return
             self._warm_thread = threading.Thread(
                 target=self._warm, name="recitation-library-check", daemon=True

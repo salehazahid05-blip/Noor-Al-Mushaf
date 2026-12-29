@@ -20,11 +20,14 @@ function Urdu({ run, disabled }: {run:(action:string, resume?:boolean)=>boolean;
   const current = useRef(run); current.current=run;
   useEffect(() => { if(disabled)setListening(false); }, [disabled]);
   useEffect(() => () => { const mic=active.current; active.current=null; mic?.abort(); }, [disabled]);
-  function execute(s:string, continuePlaying=false) {
+  function execute(s:string, continuePlaying?:boolean) {
     if (disabled) return;
     const action=urduAction(s);
     setText(s);
-    if (!action) return setMessage("Command unclear. Please use one of the examples.");
+    if (!action) {
+      if(continuePlaying) current.current("play");
+      return setMessage("Command unclear. Please use one of the examples.");
+    }
     setMessage(current.current(action,continuePlaying) ? "Recognized · "+s : "Already at the boundary of this Surah.");
   }
   function listen() {
@@ -32,17 +35,24 @@ function Urdu({ run, disabled }: {run:(action:string, resume?:boolean)=>boolean;
     const Engine=w.SpeechRecognition ?? w.webkitSpeechRecognition;
     if (!Engine) return setMessage("Voice input is unavailable here. You can type the command instead.");
     resume.current=current.current("listen");
-    const mic=new Engine();
+    let mic: Speech;
+    try { mic=new Engine(); }
+    catch { setMessage("Speech recognition could not start. Type a command below.");return; }
     mic.lang="ur-PK"; mic.continuous=false; mic.interimResults=false;
     mic.onresult=e=>{
       if (active.current!==mic || !e.results[0]?.isFinal) return;
       const best=e.results[0][0];
       active.current=null;
       setListening(false);
-      mic.abort();
       execute(best.transcript,resume.current);
+      mic.abort();
     };
-    mic.onerror=()=>{if(active.current===mic)setMessage("Could not hear a command. Check microphone access or type below.");};
+    mic.onerror=()=>{
+      if(active.current!==mic)return;
+      active.current=null;
+      setListening(false);
+      setMessage("Could not hear a command. Check microphone access or type below.");
+    };
     mic.onend=()=>{if(active.current===mic){active.current=null;setListening(false);}};
     try {active.current=mic;mic.start();setListening(true);setMessage("Listening for one Urdu command…");}
     catch {active.current=null;setMessage("Voice input could not start.");}
@@ -80,6 +90,9 @@ export function Practice({mode,initial,saving,live,open,qari,setQari}:Props){
   const [busy,setBusy]=useState(false);
   const [retry,setRetry]=useState(0);
   const [playing,setPlaying]=useState(false);
+  const [elapsed,setElapsed]=useState(0);
+  const [duration,setDuration]=useState(0);
+  const clock=(seconds:number)=>Math.floor(seconds/60)+":"+String(Math.floor(seconds%60)).padStart(2,"0");
   const player=useRef<HTMLAudioElement>(null);
   const advance=useRef(false);
   const played=useRef(0);
@@ -112,6 +125,8 @@ export function Practice({mode,initial,saving,live,open,qari,setQari}:Props){
     return ()=>ctrl.abort();
   },[id,retry]);
   useEffect(()=>{
+    setDuration(0);
+    setElapsed(0);
     const current = player.current;
     return () => current?.pause();
   }, [url]);
@@ -178,30 +193,43 @@ export function Practice({mode,initial,saving,live,open,qari,setQari}:Props){
         <button className="btn btn-ghost" onClick={()=>setRetry(n=>n+1)}>Retry text</button></p>}
       <div aria-live="polite" className={"study-verse"+(playing?" speaking":"")}>
         <span className="eyebrow">{id} · {hidden?"From memory":"Tanzil Uthmani"}</span>
-        {hidden?<p>Recite from memory, then reveal the ayah to compare.</p>:verse?.id===id?<p dir="rtl" lang="ar">{verse.text}</p>:<p>{verseError?"Text unavailable":"Loading ayah…"}</p>}
+        {hidden?<p>Recite from memory, then reveal the ayah to compare.</p>:verse?.id===id?<p key={id} dir="rtl" lang="ar">{verse.text}</p>:<p>{verseError?"Text unavailable":"Loading ayah…"}</p>}
         <div className="study-row">
           <button className="btn btn-ghost" onClick={()=>command("previous")} disabled={!ready||a===1}>Previous</button>
           <button className="btn btn-primary" onClick={()=>setHidden(h=>!h)}>{hidden?"Reveal ayah":"Hide text"}</button>
           <button className="btn btn-ghost" onClick={()=>command("next")} disabled={!ready||a===count}>Next</button>
         </div>
       </div>
-      <div className="study-row fields">
+      <details className="player-options">
+        <summary>{QARIS[qari]} · {speed}× <span>Playback settings</span></summary>
+        <div className="study-row fields">
         <label>Reciter<select value={qari} onChange={e=>{player.current?.pause();played.current=0;setError("");setPlaying(false);setQari(e.target.value as keyof typeof QARIS);}}>{Object.entries(QARIS).map(([key,name])=><option key={key} value={key}>{name}</option>)}</select></label>
         <label>Speed<select value={speed} onChange={e=>setSpeed(+e.target.value)}>{[.5,.75,1,1.25,1.5].map(n=><option key={n} value={n}>{n}×</option>)}</select></label>
         <label>Plays per ayah<select value={loops} onChange={e=>{played.current=0;setLoops(+e.target.value);}}>{[1,2,3,5,10].map(n=><option key={n}>{n}</option>)}</select></label>
       </div>
-      <audio key={url} ref={player} src={ready?url:undefined} preload="none" controls={ready&&!blocked} aria-label="Ayah recitation" onPlay={()=>{if(blocked)player.current?.pause();else{setPlaying(true);setError("");}}} onPause={()=>setPlaying(false)}
+      </details>
+      <audio key={url}
+        onDurationChange={e=>setDuration(Number.isFinite(e.currentTarget.duration)?e.currentTarget.duration:0)}
+        onTimeUpdate={e=>setElapsed(e.currentTarget.currentTime)}
+        onLoadedMetadata={e=>{e.currentTarget.playbackRate=speed;}} ref={player} src={ready?url:undefined} preload="none" aria-label="Ayah recitation" onPlay={()=>{if(blocked)player.current?.pause();else{setPlaying(true);setError("");}}} onPause={()=>setPlaying(false)}
         onError={()=>ready&&setError("Cannot load this recording. Choose another reciter or retry.")}
         onEnded={()=>{setPlaying(false);if(++played.current<loops)command("repeat");else{played.current=0;if(a<end)choose(s,a+1,end,true);}}}/>
-      <div className="study-row">
-        <button className="btn btn-primary" disabled={blocked||!ready} onClick={()=>command(playing?"pause":"play")}>{playing?"Pause":"Play"}</button>
+      <div className="play-timeline">
+        <span>{clock(elapsed)}</span>
+        <input aria-label="Playback position" type="range" min={0} max={duration||1} step={.1}
+          disabled={!duration || blocked} value={Math.min(duration,elapsed)}
+          onChange={e=>{if(player.current)player.current.currentTime=Number(e.target.value);}} />
+        <span>{duration?clock(duration):"–:––"}</span>
+      </div>
+      <div className="study-row transport">
+        <button className="btn btn-primary" disabled={blocked||!ready} onClick={()=>command(playing?"pause":"play")}><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d={playing?"M4 3H8V17H4ZM12 3H16V17H12Z":"M5 2L18 10L5 18Z"}/></svg>{playing?"Pause":"Play"}</button>
         <button className="btn btn-ghost" disabled={blocked||!ready} onClick={()=>command("repeat")}>Replay</button>
         <button className="btn btn-ghost" onClick={()=>{command("pause");if(player.current)player.current.currentTime=0;played.current=0;}}>Stop</button>
         <button className="btn btn-ghost" onClick={()=>open(id+"-"+id)}>Read ayah</button>
       </div>
       {live?<p>Pause live recitation before playing a reference.</p>:null}
       {error?<p role="alert">{error} <button className="btn" onClick={()=>{player.current?.load();setRetry(n=>n+1);}}>Retry</button></p>:null}
-      <p className="muted small">Audio from <a href="https://everyayah.com/" target="_blank" rel="noreferrer">EveryAyah</a> · Surah labels from Tanzil or Quran JSON</p>
+      <p className="muted small">Audio by <a href="https://everyayah.com/" target="_blank" rel="noreferrer">EveryAyah</a> · Surah names via Quran JSON</p>
       <Urdu run={command} disabled={blocked||!ready}/>
     </Card>
     {memo?<Card title="My revision" icon="memorize">

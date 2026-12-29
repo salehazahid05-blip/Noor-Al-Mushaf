@@ -270,6 +270,10 @@ export default function RecitationLibrary({ reference, onUseReference, onPractis
   const shown = presets.filter((p) => matchesSurah(p, query));
   const current: PassagePreset | undefined = presets.find((p) => p.surahNumbers[0] === surah);
 
+  if (available?.size === 0 && !listFailed) {
+    return <p className="muted" role="status">No local Muaalem recordings installed. Use the Qari player above to listen online.</p>;
+  }
+
   return (
     <div className="library">
       <section className="card library-surahs" aria-label="Choose a Surah">

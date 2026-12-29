@@ -154,13 +154,13 @@ export function AppShell(props: AppShellProps) {
         Skip to content
       </a>
       <aside className="sidebar" aria-label="Main navigation">
-        <div className="sidebar-brand">
+        <a className="sidebar-brand" href="#/welcome" aria-label="Welcome page">
           <BrandMark />
           <span className="brand-text">
             <span className="brand-name">Noor-Al-Mushaf</span>
             <span className="brand-sub">Tilawat Saathi</span>
           </span>
-        </div>
+        </a>
         <nav>
           <NavList route={route} onNavigate={props.onNavigate} />
         </nav>
@@ -192,7 +192,7 @@ export function AppShell(props: AppShellProps) {
       >
         <div className="drawer-head">
           <BrandMark />
-          <span className="brand-name">Noor-Al-Mushaf</span>
+          <a href="#/welcome" className="brand-name">Noor-Al-Mushaf</a>
           <button type="button" className="icon-btn" onClick={() => props.onDrawer(false)} aria-label="Close navigation">
             <Icon name="close" />
           </button>
@@ -218,10 +218,10 @@ export function AppShell(props: AppShellProps) {
           <div className="topbar-actions">
             <SessionPill state={recording} onOpen={() => props.onNavigate("live")} />
             <ThemeSwitcher theme={theme} onChange={props.onTheme} />
-            <span className="profile-chip" title="No account: this app works without sign-in">
+            <a href="#/settings" className="profile-chip" title="Personalize your practice">
               <span className="avatar" aria-hidden="true">G</span>
               <span className="profile-text">Guest</span>
-            </span>
+            </a>
           </div>
         </header>
         <main id="main-content" className="page" tabIndex={-1}>
@@ -239,7 +239,7 @@ export function AppShell(props: AppShellProps) {
             onClick={() => props.onNavigate(r)}
           >
             <Icon name={r} />
-            <span>{ROUTE_LABELS[r].replace("Quran ", "").replace("Live ", "").replace(" Practice", "")}</span>
+            <span>{{dashboard:"Home",reader:"Read",live:"Recite",tajweed:"Tajweed",settings:"Settings"}[r]}</span>
           </a>
         ))}
       </nav>

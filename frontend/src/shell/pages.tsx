@@ -10,6 +10,7 @@ import type { RecitationSnapshot } from "../recitation/recitationController.ts";
 import { OUTCOME_LABELS, PROTOTYPE_NOTE, wordLabel } from "../recitation/TajweedPanel.tsx";
 import type { ReadingProgressItem } from "../api/storageClient.ts";
 import { Icon } from "./AppShell.tsx";
+import { Horizon } from "./Landing.tsx";
 import {
   passageLabel,
   TAJWEED_SCOPE,
@@ -99,11 +100,12 @@ export function Dashboard({ saving, savedItems, history, recording, currentPassa
   return (
     <div className="page-grid dashboard">
       <section className="hero card">
+        <Horizon/>
         <div className="hero-text">
           <p className="hero-greeting">As-salamu alaykum</p>
-          <h2>Welcome to Noor-Al-Mushaf</h2>
+          <h2>Time for your recitation</h2>
           <p>
-            Read at your own pace, listen to a reciter, or follow the highlighted words as you recite aloud.
+            Follow the words as you read aloud, or read at your own pace.
           </p>
           <div className="hero-actions">
             <button type="button" className="btn btn-primary" onClick={() => onNavigate("live")}>
@@ -114,14 +116,14 @@ export function Dashboard({ saving, savedItems, history, recording, currentPassa
             </button>
           </div>
         </div>
-        <div className="hero-status" aria-live="polite">
+        {recording.micLive && <div className="hero-status" aria-live="polite">
           <span className={`state-badge state-${recording.key}`}>
             <span className={recording.micLive ? "pulse-dot is-live" : "pulse-dot"} aria-hidden="true" />
             {recording.label}
           </span>
           <p>{recording.detail}</p>
           {currentPassage ? <p className="hero-passage">On screen: {passageLabel(currentPassage)}</p> : null}
-        </div>
+        </div>}
       </section>
 
       <Card title="Continue reading" icon="reader">
@@ -141,8 +143,7 @@ export function Dashboard({ saving, savedItems, history, recording, currentPassa
               <p>After you pause or stop a session, the last confirmed word is saved here.</p>
             ) : (
               <p>
-                Turn on saving in <a href="#/settings">Settings</a> to keep where you stopped. Nothing is stored on the
-                server until you do.
+                <a href="#/settings">Enable saving</a> to return to the last word you recited.
               </p>
             )}
           </EmptyState>
@@ -155,7 +156,7 @@ export function Dashboard({ saving, savedItems, history, recording, currentPassa
           <Stat label="Audio recited" value={formatMinutes(totals.audioSeconds)} />
           <Stat label="Words confirmed" value={String(totals.wordsTracked)} />
         </div>
-        <p className="card-foot">Counted from sessions you stopped during this visit. Not stored.</p>
+        <p className="card-foot">Includes completed sessions in this tab.</p>
       </Card>
 
       <Card
@@ -171,38 +172,24 @@ export function Dashboard({ saving, savedItems, history, recording, currentPassa
       >
         {history.length === 0 ? (
           <EmptyState title="No sessions yet">
-            <p>Sessions you stop appear here for the rest of this visit.</p>
+            <p>Finish a recitation to see it here.</p>
           </EmptyState>
         ) : (
           <SessionList history={history.slice(0, 3)} />
         )}
       </Card>
 
-      <Card title="Listen & learn" icon="library">
-        <p className="card-lead">Choose a reciter and repeat each ayah at your own speed.</p>
-        <a className="btn btn-ghost" href="#/library">Listen by ayah</a>
-      </Card>
-      <Card title="Memorization" icon="memorize">
-        <p className="card-lead">Hide the text, recall an ayah and schedule your next review.</p>
-        <a className="btn btn-ghost" href="#/memorize">Start practice</a>
-      </Card>
-      <Card title="Shortcuts">
-        <div className="shortcuts">
-          {(
-            [
-              ["search", "Quran & Hadith"],
-              ["live", "Recite with highlighting"],
-              ["tajweed", "Practise Madd muttasil"],
-              ["settings", "Text size and theme"],
-            ] as const
-          ).map(([r, label]) => (
-            <button type="button" key={r} className="shortcut" onClick={() => onNavigate(r)}>
-              <Icon name={r} />
-              <span>{label}</span>
-            </button>
-          ))}
-        </div>
-      </Card>
+      <nav className="practice-paths" aria-label="Choose a practice">
+        {([
+          ["library","Listen by ayah","Choose a reciter"],
+          ["memorize","Memorize","Practise from memory"],
+          ["tajweed","Tajweed","Practise Madd muttasil"],
+          ["search","Quran & Hadith","Find a reference"],
+        ] as const).map(([route,label,hint])=><a key={route} href={"#/"+route}>
+            <Icon name={route} size={22}/><span><strong>{label}</strong><small>{hint}</small></span>
+            <span aria-hidden="true">↗</span>
+          </a>)}
+      </nav>
     </div>
   );
 }
@@ -255,8 +242,7 @@ export function ProgressPage({
   return (
     <div className="page-grid progress">
       <p className="page-note wide">
-        These figures count activity, not proficiency. A confirmed word means the tracker found your place in the text;
-        it is not a judgement of how well you recited.
+        These figures count activity, not proficiency. Confirmed words show where you read.
       </p>
       <Card title="This visit" icon="progress" className="wide">
         <div className="stat-row">

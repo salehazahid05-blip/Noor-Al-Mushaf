@@ -194,7 +194,7 @@ export interface RecitationOptions {
   requireReal?: boolean;
   /** Delays before each retry of a request that got no answer. Default: 250 ms, 1 s. */
   retryDelaysMs?: readonly number[];
-  /** Most chunks allowed to wait for the server before transmission stops. Default 20 (10 s). */
+  /** Most chunks allowed to wait for the server before transmission stops. Default 40 for live CTC, 20 otherwise (10 s). */
   maxBacklog?: number;
   /** A10: consecutive PROVIDER_UNAVAILABLE/PROVIDER_TIMEOUT rejections that end the session. Default 3. */
   maxProviderFailures?: number;
@@ -386,7 +386,7 @@ export class RecitationController {
   ) {
     this.requireReal = options.requireReal ?? false;
     this.retryDelays = options.retryDelaysMs ?? [250, 1000];
-    this.maxBacklog = options.maxBacklog ?? 20;
+    this.maxBacklog = options.maxBacklog ?? (this.requireReal ? 40 : 20);
     this.maxProviderFailures = options.maxProviderFailures ?? 3;
     this.maxConsecutiveRejections = options.maxConsecutiveRejections ?? 10;
     this.sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
@@ -442,7 +442,7 @@ export class RecitationController {
     const mic = new MicCapture(this.createEnvironment(), {
       onChunk: (chunk) => this.onChunk(generation, chunk),
       onStateChange: (state, error) => this.onMicState(generation, state, error),
-    });
+    }, created.body.provider.provider_id === "ctc-baseline" ? 4000 : undefined);
     this.mic = mic;
     await mic.start();
   }
@@ -588,7 +588,8 @@ export class RecitationController {
 
   private finishSpeech(result: {tail_text?: string; last_valid_position: number | null; last_valid_word_id: string | null}): void {
     const { tail_text, last_valid_position: position, last_valid_word_id: wordId } = result;
-    if (tail_text && !this.snap.heard) this.update({ heard: tail_text });
+    // The final window revises the partial decode, even when it was nonempty.
+    if (tail_text?.trim()) this.update({ heard: tail_text.trim() });
     if (this.snap.session?.provider.provider_id !== "ctc-baseline" || !wordId || position === null ||
         this.snap.confirmed?.wordId === wordId || !this.snap.lastUpdate) return;
     const stats = this.snap.stats;

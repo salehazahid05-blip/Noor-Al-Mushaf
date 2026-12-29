@@ -98,7 +98,7 @@ export function Landing() {
   const [still,setStill]=useState(false);
   return <main className={"welcome"+(still?" still":"")}>
     <div className="sky" aria-hidden="true">
-      {series(94).map(i=><i key={i} style={{left:((i*71.5)%100)+"%",top:(i*41.19%64)+"%",animationDelay:-(i%13)*.67+"s"}}/>)}
+      {series(94).map(i=><i key={i} style={{left:(1+Math.abs(Math.sin(i*42.57+3)*1454)%98)+"%",top:(3+Math.abs(Math.cos(i*90.721)*3764)%61)+"%",animationDelay:-(i%13)*.67+"s"}}/>)}
       <div className="crescent"/>
     </div>
     <Horizon/>

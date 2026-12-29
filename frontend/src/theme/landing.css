@@ -11,7 +11,7 @@
 .welcome-nav div{font:600 clamp(18px,1.65vw,24px) var(--font-display);letter-spacing:-.03em}
 .welcome .brand-mark{width:36px;height:36px;stroke:var(--gold);fill:none;flex-shrink:0}
 .welcome .brand-mark circle{fill:var(--gold)}
-.welcome a{text-decoration:none;color:inherit}
+.app-root .welcome a{text-decoration:none}.app-root .welcome-nav a,.welcome .start-links a:last-child{color:#fffaf0}
 .welcome-nav a{font-size:14px;letter-spacing:.01em;font-weight:500;padding:.6rem 1rem;border-radius:30px;border:1px solid #f1e9d84a;transition:.25s}
 .welcome-nav a:hover,.start-links a:hover{background:#ffffff1c;transform:translateY(-3px);border-color:#fff7d6}
 .welcome-nav a span{font-size:1.2em;color:var(--gold)}

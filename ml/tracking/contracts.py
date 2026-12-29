@@ -383,6 +383,7 @@ class RecognitionResult:
     preview_frames: FramePosteriors | None = None
     error_code: ErrorCode | None = None
     message: str | None = None
+    end_of_segment: bool = False
 
     def __post_init__(self) -> None:
         _require_text(self.provider_id, "provider_id")

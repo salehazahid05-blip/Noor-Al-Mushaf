@@ -97,6 +97,7 @@ export class MicCapture {
   constructor(
     private readonly env: AudioEnvironment,
     handlers: MicCaptureHandlers,
+    private readonly chunkSamples?: number,
   ) {
     this.handlers = handlers;
   }
@@ -136,7 +137,7 @@ export class MicCapture {
     if (this.stateValue !== "idle" && this.stateValue !== "error") {
       return Promise.resolve();
     }
-    this.assembler = new ChunkAssembler();
+    this.assembler = new ChunkAssembler(this.chunkSamples);
     this.nativeRate = null;
     this.clamped = 0;
     return this.acquire("requesting");

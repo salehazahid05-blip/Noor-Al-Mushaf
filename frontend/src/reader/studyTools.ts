@@ -27,6 +27,15 @@ export async function withNames(rows: SurahSummary[]): Promise<SurahSummary[]> {
     } catch { /* Storage may be disabled. */ }
   }
   try {
+    if (!names) {
+      try {
+        const local = await readJson("/api/v1/surahs", AbortSignal.timeout(2500));
+        if (local.surahs?.length === 114 && rows.every((s,i) =>
+          local.surahs[i].surah_number === s.surah_number &&
+          local.surahs[i].ayah_count === s.ayah_count && local.surahs[i].name_arabic))
+          return local.surahs;
+      } catch { /* The bundled reader can also work without a backend. */ }
+    }
     const chapters = await (names ??= readJson(EDITION + "/chapters/index.json", AbortSignal.timeout(4500))) as Chapter[];
     if (!Array.isArray(chapters) || chapters.length !== 114 || !rows.every((s,i) =>
         chapters[i].id === s.surah_number && chapters[i].total_verses === s.ayah_count &&

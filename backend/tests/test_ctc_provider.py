@@ -154,7 +154,8 @@ def test_registry_builds_the_real_provider_under_g10(no_weights, monkeypatch) ->
     assert provider.settings == StreamingSettings(
         left_context_s=2.0,
         max_chunk_s=1.0,
-        min_step_s=2.5,
+        min_step_s=0.25,
+        lookahead_ms=180,
         max_step_s=3.5,
         catch_up_after_s=4.0,
         catch_up_until_s=1.0,

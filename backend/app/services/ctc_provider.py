@@ -254,13 +254,12 @@ class CtcModelProvider:
             return len(self._streams)
 
     def finish(self, handle: _CtcStream, sequence: int) -> RecognitionResult | None:
-        if handle.closed or handle.window is None or not self.settings.lookahead_ms:
+        if handle.closed or handle.window is None:
             return None
         started = time.perf_counter()
         step = handle.window.finish()
-        if step.posteriors is None:
-            return None
         return RecognitionResult(
+            end_of_segment=True,
             provider_id=self._info.provider_id,
             provider_kind=self._info.kind,
             provider_version=self._info.version,
@@ -324,5 +323,8 @@ class CtcModelProvider:
             step = handle.window.push(new)
         except WindowInferenceError:  # never log or echo the audio
             return result(RecognitionStatus.ERROR, error_code=ErrorCode.RECOGNITION_FAILED)
-        return result(RecognitionStatus.OK, frame_posteriors=step.posteriors,
-                      preview_frames=step.preview)
+        return result(
+            RecognitionStatus.OK,
+            frame_posteriors=step.posteriors,
+            preview_frames=step.preview,
+        )

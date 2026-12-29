@@ -1,0 +1,212 @@
+/* A shared palette for the reading room, study pages and navigation. */
+.app-root[data-theme=light]:not([data-contrast=high]){
+ --ivory:#f2f5f6; --ivory-2:#e8eef1; --surface:#fff; --surface-2:#f4f8f8;
+ --ink:#103240; --ink-2:#395765; --muted:#5d7581; --line:#dce6e9; --line-strong:#c0d3d8;
+ --emerald-900:#092635; --emerald-800:#103f50; --emerald-700:#116273;
+ --emerald-600:#186e7b; --emerald-100:#d8eeed; --emerald-50:#eaf6f6;
+ --gold:#98671e; --gold-soft:#fff0cf; --shadow-1:0 4px 16px -11px #173e5340
+}
+.app-root[data-theme=dark]:not([data-contrast=high]){
+ --ivory:#081922; --ivory-2:#0a212c; --surface:#102732; --surface-2:#132f3c;
+ --ink:#edf5f4; --ink-2:#c1d3da; --muted:#a2bbc5; --line:#264451; --line-strong:#385765;
+ --emerald-900:#e0fafa; --emerald-800:#b5e6e6; --emerald-700:#85d6d5;
+ --emerald-600:#74c3c8; --emerald-100:#204954; --emerald-50:#163944;
+ --gold:#f0cb88; --gold-soft:#473d2d; --shadow-1:0 8px 20px -10px #00111944
+}
+.app-root{--font-display:Georgia,"Times New Roman",serif;--radius:18px;--sidebar-w:238px;--topbar-h:78px}
+.app-root .shell .sidebar,.app-root .shell .drawer{
+ background:radial-gradient(ellipse at bottom,#194858,transparent 65%),#0a2635;
+ color:#fff8e9;overflow-y:auto;--gold:#f3ce87;scrollbar-width:thin
+}
+.app-root .sidebar-brand,.app-root .drawer-head a{color:#fff7e6;text-decoration:none}
+.sidebar-brand{padding:10px 4px 22px}.sidebar-brand .brand-name{letter-spacing:-.025em}
+.sidebar-brand .brand-sub{display:none}
+.nav-list{gap:6px}.nav-list li:nth-child(2),.nav-list li:nth-child(8){margin-top:12px;padding-top:16px;border-top:1px solid #ffffff1a}
+.nav-list .nav-link{font-size:14px;font-weight:500;padding:12px 13px;letter-spacing:.005em;border-radius:12px;transition:.2s ease}
+.nav-list .nav-link:hover{transform:translateX(2px)}
+.nav-list .nav-link.is-active{background:#f5d495;color:#132e38!important;font-weight:650}
+.nav-link.is-active:before{display:none}
+.sidebar-foot .sidebar-note-real{color:#bcd0d6}
+.topbar{background:var(--surface);padding-inline:clamp(1rem,2.5vw,2.8rem)}
+.topbar-title h1{font-size:clamp(22px,2vw,30px);font-weight:500;letter-spacing:-.035em}
+.topbar-title p{margin-top:4px;color:var(--muted)}
+.app-root .profile-chip{color:var(--ink);text-decoration:none}
+.page{padding:clamp(18px,2.2vw,34px);max-width:1370px}
+.page>.stage:not(.stage-live,.stage-reader){display:none}
+.page>.page-grid,.page>.lookup,.page>.study-grid,.stage-live,.stage-reader{animation:room-in .32s ease-out both}
+@keyframes room-in{from{opacity:.65;translate:0 6px}to{opacity:1;translate:none}}
+.card,.app-root .recitation-panel,.app-root .reader-main,.app-root .reader-sidebar{border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-1)}
+.card{padding:clamp(17px,1.6vw,26px)}
+.card-head h2,.app-root .recitation-panel h2{font-family:var(--font-ui);font-weight:650;font-size:1.04rem;letter-spacing:-.02em}
+.card-head h2 .icon{color:var(--emerald-700)}
+.app-root .btn,.app-root .recitation-buttons button,.app-root .icon-btn{border-radius:12px;transition:background .2s,box-shadow .2s,transform .2s}
+.app-root .btn-primary,.app-root .recitation-buttons button:first-child{background:var(--emerald-700);color:var(--surface);border-color:var(--emerald-700)}
+.app-root .btn-primary:hover:not(:disabled),.app-root .recitation-buttons button:first-child:hover{transform:translateY(-2px);box-shadow:0 6px 16px -7px var(--emerald-700);background:var(--emerald-800)}
+.app-root .btn-ghost{background:transparent;color:var(--ink-2);border-color:var(--line-strong)}
+.app-root .btn-ghost:hover:not(:disabled){background:var(--emerald-50);color:var(--emerald-800)}
+/* The dashboard keeps a single primary action and one row of study destinations. */
+.app-root .dashboard .hero{position:relative;grid-template-columns:1fr;min-height:260px;overflow:hidden;background:radial-gradient(ellipse at 85% 86%,#ebae7d,transparent 40%),linear-gradient(120deg,#0b2b3a,#185264);padding:clamp(23px,3vw,42px);border:none}
+.app-root .dashboard .hero:after{inset:0;transform:none;mask-image:none;width:100%;height:100%;background:linear-gradient(90deg,#0a2736 0%,#0a2b3bf0 39%,#0b2e3c00 88%);opacity:1}
+.dashboard .hero>.horizon{height:103%;width:78%;left:22%;z-index:-2}
+.dashboard .hero-text{align-self:center}
+.dashboard .hero h2{font:normal clamp(29px,3vw,44px)/1.1 var(--font-display);letter-spacing:-.035em;margin:.25em 0;color:#fff9ec}
+.dashboard .hero p{max-width:400px;color:#dae6e7}
+.dashboard .hero .hero-greeting{font-size:.75rem;color:#f7d394;letter-spacing:.18em}
+.dashboard .hero .hero-actions{margin-top:1.3rem}
+.app-root .hero .btn-primary,.app-root .hero .btn-primary:hover:not(:disabled){color:#0b2937;background:#f5d495;border-color:#f5d495}
+.app-root .hero .btn-ghost{background:#0a2c3c88;color:#fffaf0;border-color:#ffffff52}
+.app-root .dashboard .hero-status{padding:.65rem 1rem;width:fit-content}
+.dashboard>.card:not(.hero){min-height:174px}
+.dashboard .empty-state{background:transparent;border:0;text-align:left;margin:0;padding:0}
+.practice-paths{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.app-root .practice-paths a{display:flex;align-items:center;gap:12px;text-decoration:none;border:1px solid var(--line);padding:20px 16px;border-radius:var(--radius);background:var(--surface);color:var(--ink);transition:.24s;box-shadow:var(--shadow-1)}
+.practice-paths a:hover{transform:translateY(-3px);border-color:var(--emerald-600)}
+.practice-paths a>span:last-child{margin-left:auto;color:var(--muted)}
+.practice-paths small{display:block;color:var(--muted);margin-top:5px}
+.practice-paths .icon{padding:10px;background:var(--emerald-50);border-radius:14px;box-sizing:content-box; color:var(--emerald-700)}
+.practice-paths a:nth-child(even) .icon{color:var(--gold);background:var(--gold-soft)}
+/* Practice */
+.study-grid .card-head{margin-bottom:1.25rem}
+.study-grid .study-verse {margin:18px 0 10px;padding:18px 10px 15px;background:linear-gradient(130deg,var(--surface-2),var(--emerald-50));border-color:transparent}
+.study-verse.speaking{box-shadow:inset 0 0 0 2px var(--gold)}
+.study-verse p[lang=ar]{animation:verse-in .25s ease-out;margin:.35em 0 .55em;line-height:1.95;max-height:40vh;overflow-y:auto;padding:0 .24em}
+@keyframes verse-in{from{opacity:.35}to{opacity:1}}
+.player-options summary,.reference-card summary,.rules-guide>summary,.sound-check>summary,.voice summary,.archive summary,.session-notes summary{cursor:pointer;font-weight:600;line-height:1.6;color:var(--ink-2)}
+.player-options summary{font-size:.89rem;padding:10px 4px}
+.player-options summary span{float:right;color:var(--emerald-700)}
+.player-options[open] .fields{padding:7px 0 15px}
+.play-timeline{display:flex;gap:12px;align-items:center;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.play-timeline input{flex:1;min-width:60px;accent-color:var(--emerald-700);cursor:pointer;height:19px}
+.transport{margin-top:10px;justify-content:center}
+.transport .btn-primary{min-width:112px}
+.study-grid .transport+p.small,.study-grid p.small:has(a){text-align:center;font-size:.78rem;margin:12px 0}
+.voice summary::marker,.player-options summary::marker,.reference-card summary::marker,.rules-guide summary::marker,.sound-check summary::marker{color:var(--gold)}
+.voice p{margin:.6rem 0}.voice input{flex:1 0 150px}.voice .small{font-size:.78rem}
+.app-root .fields select,.app-root .fields input{background-color:var(--surface-2);border-color:var(--line-strong);border-radius:11px}
+.rules-guide[open]>summary,.reference-card[open]>summary{margin-bottom:1rem}
+.tajweed .card{background:var(--surface-2);box-shadow:none}
+.lookup,.progress,.settings-page{width:100%;max-width:1030px;margin:auto}
+.progress .page-note{margin:0}.stat-row{gap:.8rem}.stat{background:var(--surface-2);padding:14px;border-radius:14px}
+.dashboard .stat{padding:4px;background:none}
+.settings-page,.progress{grid-template-columns:repeat(2,minmax(0,1fr))}
+.settings-page>.card:first-child{grid-column:1/-1}
+.settings-page .setting-row{padding:0}
+.stage-live .live-console{gap:.75rem;grid-template-columns:minmax(0,1fr)}
+.stage-live .live-status,.stage-live .live-meter,.stage-live .reference-card,.stage-live .recitation-panel{padding:16px 18px}
+.stage-live .live-status .live-status-detail{margin-bottom:0}
+.stage-live .recitation-panel .recitation-note{font-size:.87rem}
+.stage-live .live-console .recitation-buttons{display:flex}
+.stage-live .recitation-buttons button{flex:1}
+.stage-live .signal-details{font-size:.8rem;color:var(--muted)}
+.stage-live .signal-details summary{cursor:pointer}
+.stage-live .passage-header{margin-top:.25rem}
+.app-root .stage-live .passage .ayah{padding-block:.55rem}
+.stage-live .reference-card summary svg{vertical-align:text-bottom;margin-inline:6px}
+.stage-live .reference-card summary{font-size:.95rem}
+.stage-live .reference-card .card-head h2{display:none}
+.stage-live .reference-card .card-head{float:right;margin:0 0 5px 8px}
+.stage-live .live-console:has(.recitation-state-idle):not(:has(.session-summary)) .live-meter{display:none}
+.reader-slot{min-width:0}
+.reader-slot .reader-toolbar{border:none;box-shadow:none;background:transparent;padding:0 0 6px}
+.reader-toolbar .toolbar-group,.reader-toolbar .ayah-jump{gap:6px}
+.reader-sidebar .surah-browser-list{scrollbar-width:thin}
+.reader-slot .reader-main .surah-selector{display:none}
+.reader-main .surah-heading{color:var(--emerald-700)}
+.reader-actions{padding-bottom:10px}
+@media(max-width:1240px){
+ .practice-paths{grid-template-columns:repeat(2,1fr)}
+ .dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dashboard>.card:last-of-type{grid-column:1/-1;min-height:auto}
+}
+@media(max-width:1100px){
+ .stage-live .live-console{display:grid;grid-template-columns:1fr 1fr;align-items:start;max-height:none;position:static;overflow:visible}
+ .stage-live .live-console .recitation-panel{grid-area:1/1/2/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+ .stage-live .recitation-panel .recitation-state,.stage-live .recitation-hint,.stage-live .recitation-panel>h2,.stage-live .recitation-panel>.recitation-status-explanation{display:none}
+ .stage-live .recitation-panel .recitation-note{margin:0;flex:1 1 225px}
+ .stage-live .recitation-panel .recitation-buttons{margin:0;gap:8px}
+ .stage-live .signal-details:not([open]){display:none}
+ .stage-live .session-summary{flex-basis:100%}
+ .stage-live .live-console .reference-card{grid-column:1/-1}
+ .stage-live .live-console:has(.recitation-state-idle):not(:has(.session-summary)) .live-status{display:none}
+ .stage-live .live-console:has(.recitation-state-recording) .reference-card{display:none}
+ .stage-live .live-console:has(.recitation-state-recording) .recitation-note{display:none}
+ .stage-live .live-console:has(.recitation-state-recording) .recitation-panel{position:sticky;top:var(--topbar-h);z-index:3;background:var(--surface)}
+ .stage-live .reference-card{padding:.65rem 1rem}
+ .stage-live .notice{grid-column:1/-1}
+ .app-root .stage-live{gap:1rem}
+}
+@media(max-width:900px){
+ .app-root{--topbar-h:62px}
+ .topbar{min-height:62px;padding:8px 14px}
+ .page{padding:16px 16px 96px}
+ .bottom-nav a{padding:6px 0;font-size:.74rem}
+ .bottom-nav a.is-active{background:var(--emerald-50)}
+ .app-root .drawer{padding-bottom:25px}
+ .page .stage-reader .reader{grid-template-columns:1fr}
+ .stage-reader .reader-sidebar{position:static;max-height:none}
+ .stage-reader .surah-browser-list{max-height:190px}
+ .stage-reader .reader-sidebar:has(+.reader-main .passage) .surah-browser{display:none}
+ .stage-reader .reader-main .surah-selector{display:block}
+ .stage-reader .surah-selector-note{display:none}
+}
+@media(max-width:640px){
+ .topbar-title h1{font-size:1.23rem}.topbar .session-pill{font-size:.72rem}
+ .page{padding:12px 10px 88px}
+ .page .dashboard,.settings-page,.progress{grid-template-columns:minmax(0,1fr);gap:12px}
+ .dashboard>.card:not(.hero){min-height:0}
+ .app-root .dashboard .hero{min-height:260px;padding:22px 18px 74px}
+ .dashboard .hero-actions{gap:8px}
+ .dashboard .hero-actions .btn{padding:10px;font-size:.8rem}
+ .dashboard .hero>.horizon{width:105%;left:0;height:40%}
+ .app-root .dashboard .hero:after{background:linear-gradient(180deg,#0a2c3b 46%,transparent)}
+ .practice-paths{gap:9px;grid-template-columns:1fr 1fr}
+ .app-root .practice-paths a{padding:14px;gap:8px;display:grid;grid-template-columns:1fr auto;align-items:center}
+ .practice-paths a>span:nth-child(2){grid-column:1/-1}.practice-paths a>span:last-child{grid-area:1/2}
+ .practice-paths .icon{padding:7px;width:18px;height:18px}
+ .practice-paths small{font-size:12px}
+ .practice-paths strong{font-size:.93rem}
+ .study-grid{gap:12px}.study-grid>.card{padding:14px}
+ .study-grid .fields label:first-child{flex-basis:100%}
+ .study-grid .study-row{gap:7px}
+ .study-grid .btn{padding:8px 10px;font-size:13px;min-height:40px}
+ .study-verse p[lang=ar]{font-size:1.8rem}
+ .study-grid .transport .btn{min-width:0;flex:auto}
+ .player-options summary{font-size:.8rem}
+ .player-options summary span{font-size:.74rem}
+ .stage-live .live-console{grid-template-columns:minmax(0,1fr)}
+ .stage-live .live-console .recitation-panel{gap:8px}
+ .stage-live .live-console .recitation-buttons{width:100%}
+ .stage-live .live-meter,.stage-live .live-status,.stage-live .recitation-panel{padding:12px}
+ .stage-live .live-console .live-status .current-word{margin-top:5px;padding-top:4px}
+ .stage-live .live-status:has(.current-word) .live-status-detail{display:none}
+ .app-root .stage-live .ayah-text .word{font-size:.92em}
+ .stage-live .guide-key{display:none}
+ .stage-live .reader-toolbar .toolbar-value{display:none}
+ .reader-slot .reader-toolbar .ayah-jump{order:3;flex:1 0 100%}
+ .reader-slot .reader-toolbar{gap:6px;justify-content:space-between}
+ .reader-toolbar .btn-small{padding:6px 8px;font-size:.79rem}
+ .reader-actions .muted{display:none}
+ .lookup .fields label{flex:1 0 100%}
+ .card-head h2{font-size:1rem}
+ .stat{padding:8px}
+}
+@media(max-width:360px){.player-options summary span{display:block;float:none}.study-grid .transport{display:grid;grid-template-columns:1fr 1fr}}
+
+
+.dashboard .stat-row {grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.dashboard .stat-value{font-size:1.4rem}
+.dashboard .stat-label{font-size:.77rem}
+.app-root .guide-key i:last-child{background:var(--emerald-50);border:1px dashed var(--emerald-700)}
+.stage-live .live-console .recitation-panel .recitation-note{color:var(--ink-2)}
+.app-root .reader-toolbar .toolbar-value{min-width:0}
+@media(min-width:1101px) and (max-width:1480px){
+ .stage-live{grid-template-columns:minmax(296px,32%) minmax(0,1fr)}
+ .stage-live .reader-toolbar .toolbar-value{display:none}
+ .stage-live .reader-toolbar .ayah-jump label{font-size:.79rem}
+ .stage-live .reader-toolbar .ayah-jump input{width:5.1rem}
+}
+@media(max-width:640px){
+ .stage-live .live-console:has(.recitation-state-recording) .live-meter {padding:10px 14px}
+ .stage-live .live-console:has(.recitation-state-recording) .input-level-time{display:none}
+ .stage-live .live-console:has(.recitation-state-recording) .input-level-heard{margin-bottom:0}
+}

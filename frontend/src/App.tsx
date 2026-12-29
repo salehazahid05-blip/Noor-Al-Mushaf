@@ -47,6 +47,9 @@ import { previewOffset } from "./reader/wordGuide.ts";
 import { Lookup } from "./reader/Lookup.tsx";
 import "./theme/study.css";
 import "./theme/guide.css";
+import { Landing } from "./shell/Landing.tsx";
+import "./theme/workspace.css";
+import "./theme/landing.css";
 
 const browserHttp = (input: string, init?: RequestInit) => fetch(input, init);
 const hasWindow = typeof window !== "undefined";
@@ -83,13 +86,22 @@ function wordFromElement(el: Element | null): SelectedWord | null {
 
 export default function App() {
   // -- routing (hash) and shell state ---------------------------------------------------
+  const atEntrance = () => hasWindow && ["", "#/", "#/welcome"].includes(window.location.hash);
+  const [welcome, setWelcome] = useState(atEntrance);
   const [route, setRoute] = useState<Route>(() => (hasWindow ? parseRoute(window.location.hash) : "dashboard"));
   useEffect(() => {
-    const onHash = () => setRoute(parseRoute(window.location.hash));
+    const onHash = () => {
+      if (window.location.hash === "#main-content") return;
+      setWelcome(atEntrance());
+      setRoute(parseRoute(window.location.hash));
+      setDrawerOpen(false);
+      window.scrollTo({top:0, behavior:"instant"});
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
   const navigate = useCallback((r: Route) => {
+    setWelcome(false);
     setRoute(r);
     if (hasWindow && window.location.hash !== routeHash(r)) window.location.hash = routeHash(r);
   }, []);
@@ -327,6 +339,8 @@ export default function App() {
 
   const requestedRef = /^[1-9][0-9]{0,2}:[1-9][0-9]{0,2}$/.test(studyRef) ? studyRef : (passageId?.split("-")[0] ?? "1:1");
   const readerVisible = route === "reader" || route === "live";
+  if (welcome && !recording.micLive && !["starting","paused","resuming","stopping"].includes(snapshot.phase))
+    return <div className="app-root" data-theme={resolved}><Landing/></div>;
 
   return (
     <div
@@ -370,7 +384,10 @@ export default function App() {
             onPractise={(id) => openPassage(id, "live")}
           /></details>
         ) : null}
-        {route === "tajweed" ? <TajweedPage snapshot={snapshot} onShowWord={showWord} /> : null}
+          {route === "tajweed" ? <details className="card rules-guide">
+            <summary>Explore Tajweed rules and session feedback</summary>
+            <TajweedPage snapshot={snapshot} onShowWord={showWord} />
+          </details> : null}
         {route === "progress" ? (
           <ProgressPage
             saving={storageSnap.saving !== "off"}
@@ -393,10 +410,10 @@ export default function App() {
             <Card title="Reading and saving" icon="reader" className="wide">
               <SettingsPanel snapshot={storageSnap} actions={actions} />
             </Card>
-            <Card title="Microphone check" icon="live" className="wide">
+            <details className="card wide sound-check"><summary>Microphone check</summary>
               <p className="card-lead">Local only: nothing is sent to the server.</p>
               <MicCapturePanel />
-            </Card>
+            </details>
           </div>
         ) : null}
 
@@ -414,7 +431,8 @@ export default function App() {
               </div>
             ) : null}
             <RecitationPanel resumePosition={savedPosition?.position} passageId={recitable ? passageId : null} onSnapshot={setSnapshot} />
-            <section className="card reference-card" aria-label="Reference recitation">
+            <details className="card reference-card">
+              <summary><Icon name="library" size={18}/> Listen to the reference</summary>
               <div className="card-head">
                 <h2>Reference recitation</h2>
                 <button type="button" className="btn btn-small" onClick={() => navigate("library")}>
@@ -444,7 +462,7 @@ export default function App() {
                   Surah.
                 </p>
               )}
-            </section>
+            </details>
 
           </section>
           <section className={route==="live" && passageId && !pickerOpen ? "reader-slot passage-open" : "reader-slot"} hidden={!readerVisible} aria-label="Quran text">

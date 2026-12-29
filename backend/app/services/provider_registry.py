@@ -144,7 +144,7 @@ C1_WEIGHTS_DIR = ROOT_DIR / "weights" / "jonatasgrosman-xlsr53-ar" / C1.revision
 def ctc_streaming_settings(environ: Mapping[str, str] | None = None) -> StreamingSettings:
     """Live sliding-window settings (D-055). Overridable for measurement, never silently.
 
-    Start after one 0.5 s chunk and adapt to measured inference time. Keep 3.5 s of context. Measured
+    Start after one 250 ms chunk and adapt to measured inference time. Keep 2 s of context. Measured
     live on the 2-core laptop (validation recitation, 0.5 s chunks, real-time pace):
     1.0/1.5 s kept up but confirmed few words; 3.0/2.0 s confirmed most but fell
     behind; 2.0/2.0 and 2.0/3.0 kept up. 2.0/2.5 leaves CPU headroom for the browser.
@@ -152,11 +152,12 @@ def ctc_streaming_settings(environ: Mapping[str, str] | None = None) -> Streamin
     Neither value changes the aligner, tracker or their thresholds.
     """
     env = os.environ if environ is None else environ
+    context = float(env.get("CTC_LEFT_CONTEXT_S", "2.0"))
     return StreamingSettings(
-        left_context_s=float(env.get("CTC_LEFT_CONTEXT_S", "3.5")),
-        lookahead_ms=min(int(env.get("CTC_LOOKAHEAD_MS","240")), int(1000*float(env.get("CTC_LEFT_CONTEXT_S","3.5")))),
+        left_context_s=context,
+        lookahead_ms=min(int(env.get("CTC_LOOKAHEAD_MS", "180")), int(1000 * context)),
         max_chunk_s=1.0,
-        min_step_s=float(env.get("CTC_MIN_STEP_S", "0.5")),
+        min_step_s=float(env.get("CTC_MIN_STEP_S", "0.25")),
         # D-058: the step may grow to 5 s when the computer falls behind (browser and
         # model share two CPU cores), instead of the session building a backlog.
         max_step_s=float(env.get("CTC_MAX_STEP_S", "3.5")),

@@ -58,6 +58,11 @@ registerProcessor("${WORKLET_NAME}", NoorMicTap);
 `;
 
 /** Microphone constraints: raw voice, without the browser's call-oriented processing. */
+/** Called only by an explicit practice recording action. */
+export function requestComparisonMic(): Promise<MediaStream> {
+  return navigator.mediaDevices.getUserMedia({audio:true});
+}
+
 export const MIC_CONSTRAINTS: MediaStreamConstraints = {
   audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
   video: false,

@@ -51,6 +51,9 @@ class QuranVerificationSummary:
 def discover_source_file(raw_dir: Path | None = None) -> Path:
     """Locate the Tanzil Quran source file under ``raw_dir`` without renaming it."""
     search_dir = DEFAULT_RAW_QURAN_DIR if raw_dir is None else Path(raw_dir)
+    if raw_dir is None and not any((search_dir / n).is_file() for n in CANDIDATE_FILENAMES):
+        # The verified text is tracked at the project root on a fresh checkout.
+        search_dir = PROJECT_ROOT
     if not search_dir.exists():
         raise FileNotFoundError(f"Quran raw data directory does not exist: {search_dir}")
 

@@ -406,6 +406,10 @@ class PosteriorAlignmentSession:
             self._check_posteriors(posteriors)
             speech = self._run_frames(posteriors)
             activity = AudioActivity.SPEECH if speech else AudioActivity.NO_SPEECH
+        if result.end_of_segment:
+            # A real stop or pause closes the word AFTER the last new frame.
+            # Only complete letter paths qualify. No missing letters are supplied.
+            self._pause_marks.add(self._t)
         if self._t == 0:
             return self._hypotheses(result, activity, (), None, started)
 

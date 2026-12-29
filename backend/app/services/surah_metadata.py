@@ -1,4 +1,4 @@
-"""Surah names from the Tanzil Quran metadata (D-056).
+"""Verified Surah labels. Prefer Tanzil, with Quran JSON for clean installations.
 
 The canonical Tanzil text contains no Surah names. Names come from Tanzil's own
 metadata file ``quran-data.js`` (version 1.0, Creative Commons Attribution 3.0),
@@ -17,6 +17,7 @@ word IDs or matching.
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
 import re
 from dataclasses import dataclass
@@ -26,11 +27,15 @@ from backend.app.core.config import ROOT_DIR
 
 logger = logging.getLogger(__name__)
 
-METADATA_PATH = ROOT_DIR / "data" / "raw" / "quran" / "tanzil-quran-data-1.0.js"
+TANZIL_PATH = ROOT_DIR / "data" / "raw" / "quran" / "tanzil-quran-data-1.0.js"
 EXPECTED_SHA256 = "9e9930c592aaa34b5c7a79ff4e99ffdc782263a266090bfe2c49e4ed4bac4ca4"
-SOURCE_NAME = "Tanzil Quran Metadata"
-SOURCE_VERSION = "1.0"
-SOURCE_LICENCE = "CC BY 3.0"
+BUNDLED_PATH = ROOT_DIR / "backend/app/resources/chapters.json"
+BUNDLED_SHA256 = "e942ba6b3bf3cc65a04b75580b98756f6d2e846ce598cc12d4cea61c18f42726"
+METADATA_PATH = TANZIL_PATH if TANZIL_PATH.is_file() else BUNDLED_PATH
+if METADATA_PATH == TANZIL_PATH:
+    SOURCE_NAME, SOURCE_VERSION, SOURCE_LICENCE = "Tanzil Quran Metadata", "1.0", "CC BY 3.0"
+else:
+    SOURCE_NAME, SOURCE_VERSION, SOURCE_LICENCE = "Quran JSON", "3.1.2", "CC BY-SA 4.0"
 
 _ROW = re.compile(
     r"\[(\d+), (\d+), (\d+), (\d+), '([^']*)', \"([^\"]*)\", '((?:[^'\\]|\\.)*)', '(\w+)'\]"
@@ -48,7 +53,12 @@ class SurahName:
 
 
 def parse_metadata(text: str) -> list[SurahName]:
-    """The 114 Surah rows of ``QuranData.Sura``, in order."""
+    """Parse the 114 rows of either supported metadata format, without executing JS."""
+    if text.lstrip().startswith("{"):
+        return [
+            SurahName(number, count, arabic, latin, english, place.capitalize())
+            for number, arabic, latin, place, count, english in json.loads(text)["chapters"]
+        ]
     start = text.index("QuranData.Sura = [")
     block = text[start : text.index("];", start)]
     names = []
@@ -75,7 +85,8 @@ def load_surah_names(
     except OSError:
         logger.warning("Surah metadata file is missing; Surah names are not served")
         return {}
-    if hashlib.sha256(raw).hexdigest() != EXPECTED_SHA256:
+    expected = BUNDLED_SHA256 if path == BUNDLED_PATH else EXPECTED_SHA256
+    if hashlib.sha256(raw).hexdigest() != expected:
         logger.warning("Surah metadata checksum mismatch; Surah names are not served")
         return {}
     try:

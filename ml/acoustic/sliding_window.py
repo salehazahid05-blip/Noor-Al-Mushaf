@@ -119,7 +119,14 @@ class SlidingWindowCtc:
             return WindowStep(None, 0)
         started = self._clock()
         try:
-            rows = np.asarray(self._model.log_probs(window.astype(np.float32) / 32768.0))
+            samples = window.astype(np.float32) / 32768.0
+            if final and self._delay:
+                # Right context for the final phoneme, even on an immediate stop.
+                # Trim before decoding so padding never becomes evidence or time.
+                samples = np.pad(samples, (0, round(self._delay * shift_ms * 16)))
+            rows = np.asarray(self._model.log_probs(samples))
+            if final and self._delay:
+                rows = rows[: int(window.size // (shift_ms * 16))]
         except Exception as exc:  # never echo audio in the error
             raise WindowInferenceError(type(exc).__name__) from None
         self._adapt(self._clock() - started, self._pending)
@@ -127,8 +134,12 @@ class SlidingWindowCtc:
             raise WindowInferenceError("unusable model output")
         preview = None
         if self._delay:
-            preview, _ = map_log_probs(self._mapping, rows, frame_shift_ms=shift_ms,
-                                       start_ms=max(0, round((expected_total-len(rows))*shift_ms)))
+            preview, _ = map_log_probs(
+                self._mapping,
+                rows,
+                frame_shift_ms=shift_ms,
+                start_ms=max(0, round((expected_total - len(rows)) * shift_ms)),
+            )
             if delay:
                 rows = rows[:-delay]
         take = min(due, rows.shape[0])

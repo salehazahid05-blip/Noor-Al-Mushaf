@@ -114,8 +114,8 @@ class TextSource(ContractModel):
 
 class SurahSummary(ContractModel):
     """One Surah. Every Surah can be read (D-056); ``in_mvp_scope`` marks the
-    Surahs that live recitation supports (D-003). Names come from the checked
-    Tanzil metadata (D-056) and are null if that file is missing or fails a check."""
+    Surahs that live recitation supports (D-003). Names come from verified
+    chapter metadata and are null if that file is missing or fails a check."""
 
     surah_number: int = Field(ge=1, le=114)
     ayah_count: int = Field(ge=1)
@@ -129,9 +129,9 @@ class SurahSummary(ContractModel):
 class NameSource(ContractModel):
     """Provenance of the Surah names (D-056)."""
 
-    name: Literal["Tanzil Quran Metadata"]
-    version: Literal["1.0"]
-    licence: Literal["CC BY 3.0"]
+    name: Literal["Tanzil Quran Metadata", "Quran JSON"]
+    version: Literal["1.0", "3.1.2"]
+    licence: Literal["CC BY 3.0", "CC BY-SA 4.0"]
 
 
 class SurahListResponse(ContractModel):

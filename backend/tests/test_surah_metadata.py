@@ -1,4 +1,4 @@
-"""D-056: Surah names are served only from the checked Tanzil metadata."""
+"""D-056: Surah names are served only from checked metadata."""
 
 from pathlib import Path
 

@@ -17,9 +17,11 @@ from backend.app.core.config import get_settings
 def make_engine(url: str, connect_timeout_s: int = 3) -> Engine:
     if url.startswith("sqlite:"):
         from sqlalchemy import event
+
         from backend.app.db.models import Base
 
         engine = create_engine(url, hide_parameters=True, connect_args={"timeout": 8})
+
         @event.listens_for(engine, "connect")
         def configure(connection, _):
             connection.execute("PRAGMA foreign_keys=ON")

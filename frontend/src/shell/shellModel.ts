@@ -34,7 +34,7 @@ export const ROUTE_DESCRIPTIONS: Record<Route, string> = {
   memorize: "Recall an ayah and plan your next review",
   search: "Explore the text and its sources",
   live: "Recite and follow the highlighted word",
-  tajweed: "Supported Tajweed checks and their results",
+  tajweed: "Listen, record and compare your recitation",
   progress: "Sessions and saved reading positions",
   settings: "Appearance, reading and saving",
 };

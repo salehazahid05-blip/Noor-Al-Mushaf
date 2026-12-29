@@ -66,17 +66,27 @@ def test_ranges_across_out_of_scope_surahs_are_refused() -> None:
         assert response.json()["error_code"] == "OUT_OF_MVP_SCOPE"
 
 
-def test_surah_names_come_from_the_checked_tanzil_metadata_d056() -> None:
+def test_surah_names_come_from_checked_metadata() -> None:
     body = client.get("/api/v1/surahs").json()
-    assert body["name_source"] == {
-        "name": "Tanzil Quran Metadata",
-        "version": "1.0",
-        "licence": "CC BY 3.0",
-    }
     by_n = {s["surah_number"]: s for s in body["surahs"]}
-    assert by_n[1]["name_transliterated"] == "Al-Faatiha"
-    assert by_n[1]["name_english"] == "The Opening"
-    assert by_n[112]["name_transliterated"] == "Al-Ikhlaas"
+    if body["name_source"]["name"] == "Quran JSON":
+        assert body["name_source"] == {
+            "name": "Quran JSON",
+            "version": "3.1.2",
+            "licence": "CC BY-SA 4.0",
+        }
+        assert by_n[1]["name_transliterated"] == "Al-Fatihah"
+        assert by_n[1]["name_english"] == "The Opener"
+        assert by_n[112]["name_transliterated"] == "Al-Ikhlas"
+    else:
+        assert body["name_source"] == {
+            "name": "Tanzil Quran Metadata",
+            "version": "1.0",
+            "licence": "CC BY 3.0",
+        }
+        assert by_n[1]["name_transliterated"] == "Al-Faatiha"
+        assert by_n[1]["name_english"] == "The Opening"
+        assert by_n[112]["name_transliterated"] == "Al-Ikhlaas"
     assert by_n[114]["name_english"] == "Mankind"
     assert all(
         s["name_arabic"] and s["revelation_place"] in ("Meccan", "Medinan") for s in by_n.values()
